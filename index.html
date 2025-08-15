@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USIU-A Event Booking Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; line-height: 1.6; }
+    header { background: #003366; color: #fff; padding: 1rem; }
+    header .header-inner { display: flex; align-items: center; gap: 1rem; }
+    main { padding: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #003366; color: #fff; }
+    td, th { border: 1px solid #ddd; padding: 0.75rem; text-align: left; }
+    tbody tr:nth-child(even) { background: #f2f2f2; }
+    tbody tr:hover { background: #e0f7fa; }
+    .registration-form { margin-top: 2rem; }
+    form label { display: block; margin-bottom: 0.5rem; }
+    input, select { width: 100%; padding: 0.5rem; margin-bottom: 1rem; }
+    input:focus, select:focus { outline: 2px solid #003366; }
+    .submit-btn { background: #003366; color: white; border: none; padding: 0.75rem 1.5rem; cursor: pointer; }
+    .submit-btn:hover { background: #005599; }
+    footer { background: #003366; color: white; text-align: center; padding: 1rem; margin-top: 2rem; }
+    @media (max-width: 768px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      tr { margin-bottom: 1rem; }
+      td { border: none; display: flex; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <img src="https://via.placeholder.com/60" alt="USIU-A Logo" class="logo">
+      <h1>Event Booking Dashboard</h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="event-list">
+      <table>
+        <thead>
+          <tr>
+            <th>Event Name</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Slots Available</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="event-table-body"></tbody>
+      </table>
+    </section>
+
+    <section class="registration-form">
+      <h2>Register for an Event</h2>
+      <form id="booking-form">
+        <label>
+          Name:
+          <input type="text" id="name" required>
+        </label>
+        <label>
+          Student ID:
+          <input type="text" id="studentId" required pattern="^[A-Z]{2}[0-9]{4}$" placeholder="e.g., AB1234">
+        </label>
+        <label>
+          Select Event:
+          <select id="eventSelect" required></select>
+        </label>
+        <button type="submit" class="submit-btn">Submit</button>
+      </form>
+      <div id="confirmation"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 USIU-A. All rights reserved.</p>
+    <div class="social-links">
+      <a href="#">Facebook</a> | <a href="#">Twitter</a> | <a href="#">Instagram</a>
+    </div>
+  </footer>
+
+ <script>
+    const events = JSON.parse(localStorage.getItem('events')) || [
+      { name: 'Cultural Day', date: '2025-09-20', venue: 'Main Hall', slots: 5 },
+      { name: 'Tech Conference', date: '2025-09-25', venue: 'Auditorium', slots: 3 },
+      { name: 'Career Fair', date: '2025-10-01', venue: 'Sports Complex', slots: 4 },
+      { name: 'Music Festival', date: '2025-10-05', venue: 'Outdoor Stage', slots: 2 },
+      { name: 'Art Exhibition', date: '2025-10-10', venue: 'Gallery', slots: 1 }
+    ]
+    const tableBody = document.getElementById('event-table-body')
+    const eventSelect = document.getElementById('eventSelect')
+
+    function renderEvents() {
+      tableBody.innerHTML = ''
+      eventSelect.innerHTML = ''
+      events.forEach((event, index) => {
+        const row = document.createElement('tr')
+        row.innerHTML = `
+          <td>${event.name}</td>
+          <td>${event.date}</td>
+          <td>${event.venue}</td>
+          <td>${event.slots}</td>
+          <td>
+            <button ${event.slots === 0 ? 'disabled' : ''} onclick="bookEvent(${index})">
+              ${event.slots === 0 ? 'Fully Booked' : 'Register'}
+            </button>
+          </td>
+        `
+        tableBody.appendChild(row)
+        if (event.slots > 0) {
+          const option = document.createElement('option')
+          option.value = event.name
+          option.textContent = event.name
+          eventSelect.appendChild(option)
+        }
+      })
+      localStorage.setItem('events', JSON.stringify(events))
+    }
+
+    function bookEvent(index) {
+      if (events[index].slots > 0) {
+        events[index].slots--
+        alert(`You have registered for ${events[index].name}`)
+        renderEvents()
+      }
+    }
+
+    document.getElementById('booking-form').addEventListener('submit', function (e) {
+      e.preventDefault()
+      const name = document.getElementById('name').value.trim()
+      const studentId = document.getElementById('studentId').value.trim()
+      const selectedEvent = document.getElementById('eventSelect').value
+      if (!name || !studentId || !selectedEvent) {
+        alert('Please fill in all fields')
+        return
+      }
+      if (!/^[A-Z]{2}[0-9]{4}$/.test(studentId)) {
+        alert('Invalid Student ID format (e.g., AB1234)')
+        return
+      }
+      const confirmation = document.getElementById('confirmation')
+      confirmation.innerHTML = `<p>Thank you, ${name} (ID: ${studentId}), for registering for ${selectedEvent}.</p>`
+    })
+
+    renderEvents()
+  </script>
+</body>
+</html>
